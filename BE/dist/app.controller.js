@@ -1,0 +1,38 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.bootstrap = bootstrap;
+const connection_1 = require("./DB/connection");
+const user_controller_1 = __importDefault(require("./modules/user/user.controller"));
+const cors_1 = __importDefault(require("cors"));
+const transaction_controller_1 = __importDefault(require("./modules/transaction/transaction.controller"));
+const product_controller_1 = __importDefault(require("./modules/product/product.controller"));
+const admin_controller_1 = __importDefault(require("./modules/admin/admin.controller"));
+const path_1 = __importDefault(require("path"));
+function bootstrap(app, express) {
+    app.use(express.json());
+    app.use((0, cors_1.default)());
+    // Serve the uploads directory statically
+    app.use('/uploads', express.static(path_1.default.join(__dirname, '../../uploads')));
+    app.use('/user', user_controller_1.default);
+    app.use('/transaction', transaction_controller_1.default);
+    app.use('/product', product_controller_1.default);
+    app.use('/admin', admin_controller_1.default);
+    app.use((error, req, res, next) => {
+        if (!error) {
+            next();
+        }
+        res.status(error.statusCode || 500).json({
+            message: error.message,
+            success: false,
+            ...(process.env.NODE_ENV === 'development' ? { errorDetails: error.errorDetails, stack: error.stack } : {})
+        });
+    });
+    app.use("/:dummy", (req, res, next) => {
+        res.status(404).json({ message: "invalid url" });
+    });
+    (0, connection_1.connectDB)();
+}
+//# sourceMappingURL=app.controller.js.map
